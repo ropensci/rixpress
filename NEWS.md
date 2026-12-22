@@ -1,3 +1,7 @@
+# rixpress (development version)
+
+- Depend on the standalone `{nixr}` package for low-level Nix helpers and pin the development dependency to nixr `955b703`.
+
 # rixpress 0.12.3 (2026-05-19)
 
 - Quick fix: fixed a bug that prevented user defined decoders and encoder to work in Python nodes.

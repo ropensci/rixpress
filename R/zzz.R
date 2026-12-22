@@ -1,3 +1,4 @@
+#' @import nixr
 #' @importFrom utils globalVariables
 #' @noRd
 utils::globalVariables(c(

@@ -102,6 +102,12 @@ rxp_gc <- function(
     stop("nix-store not found on PATH. Install Nix or adjust PATH.")
   }
 
+  old_ld_library_path <- nixr::fix_ld_library_path()
+  on.exit(
+    Sys.setenv(LD_LIBRARY_PATH = old_ld_library_path),
+    add = TRUE
+  )
+
   safe_system2 <- function(command, args, timeout = timeout_sec) {
     out <- tryCatch(
       system2(command, args, stdout = TRUE, stderr = TRUE, timeout = timeout),

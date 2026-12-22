@@ -149,20 +149,55 @@ build_src_part <- function(path, user_functions = character(0)) {
   }
 }
 
+#' Prefetch a Remote URL and Return Its Nix Hash
+#'
+#' Clears the host `LD_LIBRARY_PATH` through nixr before invoking Nix, because a
+#' preset library path can break Nix binaries called from a non-Nix R session.
+#'
+#' @param url Character scalar URL to prefetch.
+#' @return Character scalar Nix hash.
+#' @noRd
+.rxp_prefetch_url_hash <- function(url) {
+  stopifnot(
+    "`url` must be a non-empty character scalar." = is.character(url) &&
+      length(url) == 1L &&
+      nzchar(url)
+  )
+  prefetch_bin <- Sys.which("nix-prefetch-url")
+  if (!nzchar(prefetch_bin)) {
+    stop("nix-prefetch-url not found on PATH. Install Nix or adjust PATH.")
+  }
+  old_ld_library_path <- nixr::fix_ld_library_path()
+  on.exit(
+    Sys.setenv(LD_LIBRARY_PATH = old_ld_library_path),
+    add = TRUE
+  )
+  hash <- tryCatch(
+    system2(prefetch_bin, args = shQuote(url), stdout = TRUE, stderr = TRUE),
+    error = function(e) stop("Failed to run nix-prefetch-url: ", e$message)
+  )
+  status <- attr(hash, "status")
+  if (!is.null(status) && status != 0) {
+    stop(
+      "nix-prefetch-url failed for URL: ",
+      url,
+      "\n",
+      paste(hash, collapse = "\n")
+    )
+  }
+  if (length(hash) == 0L || !nzchar(trimws(hash[1]))) {
+    stop("nix-prefetch-url did not return a hash for URL: ", url)
+  }
+  trimws(hash[1])
+}
+
 #' Build Hybrid Source Configuration for Remote URL + Local User Functions
 #' @param url Character URL
 #' @param user_functions Character vector of additional files
 #' @return Character Nix expression
 #' @noRd
 build_hybrid_src <- function(url, user_functions) {
-  hash <- tryCatch(
-    system(paste("nix-prefetch-url", shQuote(url)), intern = TRUE),
-    error = function(e) stop("Failed to run nix-prefetch-url: ", e$message)
-  )
-
-  if (length(hash) == 0 || hash == "") {
-    stop("nix-prefetch-url did not return a hash for URL: ", url)
-  }
+  hash <- .rxp_prefetch_url_hash(url)
 
   remote_filename <- basename(url)
 
@@ -180,7 +215,7 @@ build_hybrid_src <- function(url, user_functions) {
     "(let\n      %s;\n    in defaultPkgs.runCommand \"combined-src\" {} ''\n      mkdir -p $out\n      cp ${defaultPkgs.fetchurl {\n        url = \"%s\";\n        sha256 = \"%s\";\n      }} $out/%s\n      %s\n    '')",
     local_src_var,
     url,
-    trimws(hash[1]),
+    hash,
     remote_filename,
     user_files_cp
   )
@@ -199,19 +234,12 @@ is_remote_url <- function(path) {
 #' @return Character Nix expression
 #' @noRd
 build_remote_src <- function(url) {
-  hash <- tryCatch(
-    system(paste("nix-prefetch-url", shQuote(url)), intern = TRUE),
-    error = function(e) stop("Failed to run nix-prefetch-url: ", e$message)
-  )
-
-  if (length(hash) == 0 || hash == "") {
-    stop("nix-prefetch-url did not return a hash for URL: ", url)
-  }
+  hash <- .rxp_prefetch_url_hash(url)
 
   sprintf(
     "defaultPkgs.fetchurl {\n      url = \"%s\";\n      sha256 = \"%s\";\n    }",
     url,
-    trimws(hash[1])
+    hash
   )
 }
 
