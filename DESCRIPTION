@@ -30,7 +30,10 @@ Imports:
     cli,
     igraph,
     jsonlite,
+    nixr,
     processx
+Remotes:
+    rstats-on-nix/nixr@955b703a11380f1b09c32586db582967f3fd80e6
 RoxygenNote: 7.3.3
 SystemRequirements: Nix
 Language: en-GB

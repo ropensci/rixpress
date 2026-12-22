@@ -72,6 +72,8 @@ Key goals:
   `rxp_copy()`).
 - DAG generation and simple visual inspection (local and CI-friendly).
 - CI support (GitHub Actions) with cache import/export helpers.
+- Shared low-level Nix helpers from the `{nixr}` package for Nix process,
+  hashing, and configuration operations.
 
 # Out-of-scope features (not planned)
 
@@ -99,8 +101,6 @@ clarify priorities. Timelines are indicative and may change.
   rendering. Keep a minimal interactive option for large DAGs.
 - Lightweight progress summaries: per-derivation timestamps in build logs and
   simple summaries.
-- Optional: a separate low-level Nix client package if deeper integrations are
-  needed across `rix` and `rixpress`.
 
 ## Not planned
 

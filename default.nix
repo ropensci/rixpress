@@ -36,21 +36,32 @@ let
       scikit-learn;
   };
 
-    rix = (pkgs.rPackages.buildRPackage {
-      name = "rix";
-      src = pkgs.fetchgit {
-        url = "https://github.com/ropensci/rix/";
-        rev = "0da8ea99512af940ab2dce0153ea2f1ed5cd3883";
-        sha256 = "sha256-5KUi4HBmZNl8rL5KqFV4fwPEwB6AZULisbdxHPWts8U=";
-      };
-      propagatedBuildInputs = builtins.attrValues {
-        inherit (pkgs.rPackages) 
-          codetools
-          curl
-          jsonlite
-          sys;
-      };
-    });
+  nixr = (pkgs.rPackages.buildRPackage {
+    name = "nixr";
+    src = ./nixr;
+    propagatedBuildInputs = builtins.attrValues {
+      inherit (pkgs.rPackages)
+        curl
+        jsonlite
+        sys;
+    };
+  });
+
+  rix = (pkgs.rPackages.buildRPackage {
+    name = "rix";
+    src = pkgs.fetchgit {
+      url = "https://github.com/ropensci/rix/";
+      rev = "365e8807b31eeb58df01369753ba3e1fbb5809ff";
+      sha256 = "sha256-rvndqXBnjLvdFum3xI3PRwUVYrcOosdyeeBgIYXG7z0=";
+    };
+    propagatedBuildInputs = builtins.attrValues {
+      inherit (pkgs.rPackages)
+        codetools
+        curl
+        jsonlite
+        sys;
+    } ++ [ nixr ];
+  });
   
   tex = (pkgs.texlive.combine {
     inherit (pkgs.texlive) 

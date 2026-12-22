@@ -8,7 +8,7 @@
 ^CONTRIBUTING.md$
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
-^LICENSE\.md$
+^\.git$
 ^Meta$
 ^README\.Rmd$
 ^README\.html$
@@ -38,3 +38,4 @@ slides
 tests/testthat/_snaps/
 tests/testthat/_rixpress/
 rixpress.ctx.yaml
+^nixr$

@@ -280,7 +280,7 @@ rxp_make <- function(verbose = 0L, max_jobs = 1, cores = 1) {
     stdout_line_callback = cb_stdout,
     stderr_line_callback = cb_stderr,
     error_on_status = FALSE,
-    spinner = ifelse(verbose >= 1, TRUE, FALSE)
+    spinner = verbose >= 1
   )
 
   # Show final status for verbose = 0
@@ -384,7 +384,17 @@ rxp_make <- function(verbose = 0L, max_jobs = 1, cores = 1) {
     if (verbose >= 1) {
       cat(build_process$stderr)
     }
-    stop("Build failed! Check the log above for hints\nor run `rxp_inspect()`.")
+    exit_msg <- tryCatch(
+      nixr::nix_build_exit_msg(build_process$status),
+      error = function(e) {
+        paste0("general exit code ", build_process$status, ".")
+      }
+    )
+    stop(
+      "Build failed: ",
+      exit_msg,
+      " Check the log above for hints\nor run `rxp_inspect()`."
+    )
   }
 
   if (build_process$status == 0) {
