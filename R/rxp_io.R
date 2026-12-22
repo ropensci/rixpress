@@ -185,7 +185,7 @@ build_src_part <- function(path, user_functions = character(0)) {
       paste(hash, collapse = "\n")
     )
   }
-  hash_lines <- hash[grepl("^[0-9a-z]{52}$", hash) | grepl("^sha256-[A-Za-z0-9+/]{43}=$", hash)]
+  hash_lines <- hash[grepl("^[0-9a-z]{52}$", hash)]
   if (length(hash_lines) == 0L) {
     stop("nix-prefetch-url did not return a hash for URL: ", url)
   }
