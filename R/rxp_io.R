@@ -185,10 +185,11 @@ build_src_part <- function(path, user_functions = character(0)) {
       paste(hash, collapse = "\n")
     )
   }
-  if (length(hash) == 0L || !nzchar(trimws(hash[1]))) {
+  hash_lines <- hash[grepl("^[0-9a-z]{52}$", hash) | grepl("^sha256-[A-Za-z0-9+/]{43}=$", hash)]
+  if (length(hash_lines) == 0L) {
     stop("nix-prefetch-url did not return a hash for URL: ", url)
   }
-  trimws(hash[1])
+  tail(hash_lines, 1)
 }
 
 #' Build Hybrid Source Configuration for Remote URL + Local User Functions

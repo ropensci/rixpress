@@ -9,8 +9,6 @@
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
 ^\.git$
-^LICENSE\.md$
-^\.git$
 ^Meta$
 ^README\.Rmd$
 ^README\.html$

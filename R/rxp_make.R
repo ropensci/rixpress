@@ -384,9 +384,15 @@ rxp_make <- function(verbose = 0L, max_jobs = 1, cores = 1) {
     if (verbose >= 1) {
       cat(build_process$stderr)
     }
+    exit_msg <- tryCatch(
+      nixr::nix_build_exit_msg(build_process$status),
+      error = function(e) {
+        paste0("general exit code ", build_process$status, ".")
+      }
+    )
     stop(
       "Build failed: ",
-      nixr::nix_build_exit_msg(build_process$status),
+      exit_msg,
       " Check the log above for hints\nor run `rxp_inspect()`."
     )
   }

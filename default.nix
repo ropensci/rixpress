@@ -93,6 +93,6 @@ pkgs.mkShell {
    LC_MEASUREMENT = "en_US.UTF-8";
    RETICULATE_PYTHON = "${pkgs.python313}/bin/python";
 
-  buildInputs = [ rix nixr pypkgs rpkgs tex system_packages ];
+  buildInputs = [ rix pypkgs rpkgs tex system_packages ];
   
 }
